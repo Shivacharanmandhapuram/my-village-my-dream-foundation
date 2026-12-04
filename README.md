@@ -53,6 +53,20 @@ Uploaded photos are resized in the browser and stored in Postgres (`images` tabl
 
 ## Deploy (Azure Static Web Apps)
 
+**Just push to `main`.** GitHub Actions (`.github/workflows/azure-static-web-apps.yml`) builds once and
+deploys the site + API to both Static Web Apps:
+
+| SWA | Resource group | Serves |
+|---|---|---|
+| `dox` | `dox-prod-centralus` | **www.myvillagemydream.org** (GoDaddy `www` CNAME → white-meadow-025996210.7.azurestaticapps.net; bare domain redirects to www) |
+| `mvmd-site` | `mvmd-rg` | agreeable-river-0f331ff10.1.azurestaticapps.net |
+
+Don't use `swa deploy` by hand: on its own it updates only one of the two sites.
+Watch a deploy: `gh run watch` (or the repo's Actions tab).
+
 - App location `/`, output `dist`, API location `api`.
-- App setting `DATABASE_URL` = connection string for the `mvmd` database (`?sslmode=require`).
-- Give someone CMS access: `az staticwebapp users invite -n <app> --authentication-provider aad --user-details <email> --roles admin --domain <host> --invitation-expiration-in-hours 168`
+- App settings on **both** SWAs: `DATABASE_URL` (the `mvmd` database, `?sslmode=require`), `CMS_PASSWORD`, `CMS_SESSION_SECRET`.
+  Change one, change both.
+- GitHub secrets: `AZURE_STATIC_WEB_APPS_API_TOKEN` (mvmd-site), `AZURE_STATIC_WEB_APPS_API_TOKEN_DOX` (dox).
+- To end up with one site: point the GoDaddy `www` CNAME at mvmd-site, move the custom domain in Azure,
+  then delete the "Deploy to dox" step.

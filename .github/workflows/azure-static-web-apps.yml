@@ -1,4 +1,7 @@
-# Deploys the site (dist/) and the market API (api/) to the Azure Static Web App "mvmd-site" on every push to main.
+# Deploys the site (dist/) and the market API (api/) on every push to main, to BOTH Azure Static Web Apps:
+#   - "dox"       (rg dox-prod-centralus) -> serves www.myvillagemydream.org (GoDaddy CNAME points here)
+#   - "mvmd-site" (rg mvmd-rg)            -> agreeable-river-0f331ff10.1.azurestaticapps.net
+# Once the www CNAME is moved to mvmd-site, the "dox" step can be removed.
 name: Deploy to Azure Static Web Apps
 
 on:
@@ -26,10 +29,20 @@ jobs:
           npm ci
           npm run build
 
-      - name: Deploy
+      - name: Deploy to mvmd-site
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: dist
+          skip_app_build: true
+          api_location: api
+          output_location: ""
+
+      - name: Deploy to dox (www.myvillagemydream.org)
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_DOX }}
           action: upload
           app_location: dist
           skip_app_build: true
