@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import StudentVoices from '../components/StudentVoices';
 
 interface Photo {
   url: string;
@@ -190,6 +191,9 @@ const Gallery: React.FC = () => {
             Real moments from the field — medical camps, school sessions, community gatherings, and village outreach across Maharashtra.
           </p>
         </div>
+
+        {/* Student testimonial videos, first thing in the gallery */}
+        <StudentVoices className="mb-16 pb-16 border-b border-orange-100" />
 
         {/* Category Filter Tabs */}
         <div className="flex flex-wrap justify-center gap-3 mb-12">
